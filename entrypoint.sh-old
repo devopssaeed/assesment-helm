@@ -1,0 +1,33 @@
+#!/bin/bash
+set -e
+
+echo "Starting Docker daemon..."
+dockerd &
+
+# Wait for Docker
+until docker info >/dev/null 2>&1; do
+  sleep 2
+done
+
+echo "Creating k3d cluster..."
+k3d cluster create wiki \
+  --servers 1 \
+  --agents 0 \
+  -p "8080:80@loadbalancer"
+
+echo "Building FastAPI image inside cluster..."
+docker build -t wiki-service ./wiki-service
+
+echo "Importing image into k3d..."
+k3d image import wiki-service -c wiki
+
+echo "Installing Helm chart..."
+helm install wiki ./wiki-chart \
+  --set fastapi.image_name=wiki-service
+
+echo "Cluster is ready!"
+echo "Access via http://localhost:8080"
+
+# Keep container alive
+tail -f /dev/null
+

@@ -1,0 +1,13 @@
+fastapi:
+  image_name: wiki-service
+  replicas: 1
+
+postgres:
+  user: wiki
+  password: wiki
+  db: wiki
+
+grafana:
+  adminUser: admin
+  adminPassword: admin
+
